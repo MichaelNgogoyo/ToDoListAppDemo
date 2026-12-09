@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: ToDoListAppDemo
+  config:
+    import: optional:properties.yaml
