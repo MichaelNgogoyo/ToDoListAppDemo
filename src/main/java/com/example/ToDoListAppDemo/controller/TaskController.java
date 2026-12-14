@@ -2,11 +2,15 @@ package com.example.ToDoListAppDemo.controller;
 
 import com.example.ToDoListAppDemo.dto.TaskRequest;
 import com.example.ToDoListAppDemo.dto.TaskResponse;
+import com.example.ToDoListAppDemo.dto.UpdateStatusRequest;
+import com.example.ToDoListAppDemo.enums.TaskPriority;
+import com.example.ToDoListAppDemo.enums.TaskStatus;
 import com.example.ToDoListAppDemo.service.TaskService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.support.StandardServletMultipartResolver;
 
 import java.util.List;
 
@@ -16,11 +20,13 @@ public class TaskController {
 
     //dependency is Task Service
     private final TaskService taskService;
+    private final StandardServletMultipartResolver standardServletMultipartResolver;
 
 
     //inject the dependency using Constructor injection
-    public TaskController(TaskService taskService) {
+    public TaskController(TaskService taskService, StandardServletMultipartResolver standardServletMultipartResolver) {
         this.taskService = taskService;
+        this.standardServletMultipartResolver = standardServletMultipartResolver;
     }
 
     //create Task api
@@ -34,14 +40,12 @@ public class TaskController {
 
     //implement read all tasks from db and display as JSON
     //Here we go again
-    //we implement the functionality from service class
+    //we implement the functionality from service class with FILTER
     @GetMapping
-    public List<TaskResponse> getALlTasks(){
-        return taskService.getAlltasks();
-
-        //LET US TEST THE IMPLEMENTATION
-
-        //THAT A WIN FOR GETTING ALL TASKS (TWO APIS DONE)
+    public List<TaskResponse> getALlTasks(
+            @RequestParam(required = false)TaskStatus status,
+            @RequestParam(required = false)TaskPriority priority){
+        return taskService.filterTasks(status, priority);
     }
 
     //GET TASK USING ITS ID
@@ -73,6 +77,29 @@ public class TaskController {
     }
 
     //LETS TEST THIS
+
+    //LETS US NOW ADD ANOTHER FUNCTIONALITY, (UPDATE STATUS OF A TASK)
+    @PatchMapping("/{id}/status")
+    public TaskResponse updateTaskStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateStatusRequest request
+            ){
+        return taskService.updatetaskStatus(
+                id,
+                request.status()
+        );
+    }
+
+    //implement search
+    @GetMapping("/search")
+    public List<TaskResponse> searchTasks(
+            @RequestParam String keyword
+    ){
+        return taskService.searchTasks(keyword);
+    }
+
+    //LET IS CREATE DASHBOARD STATISTICS
+
 
 
 }

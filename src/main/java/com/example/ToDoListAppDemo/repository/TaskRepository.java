@@ -17,4 +17,12 @@ public interface TaskRepository  extends JpaRepository<Task, Long> {
 
     long countByTaskStatus(TaskStatus status);
 
+    List<Task> findByTaskStatusAndPriority (
+            TaskStatus status,
+            TaskPriority priority
+    );
+
+    List<Task> findByTitleContainingIgnoreCase (String keyword);
+
+
 }
